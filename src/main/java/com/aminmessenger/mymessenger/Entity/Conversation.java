@@ -28,7 +28,7 @@ public class Conversation {
         return this.Id;
     }
 
-    public void serUser(User user ){
+    public void setUser(User user ){
         this.user = user;
     }
 
