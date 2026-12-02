@@ -17,6 +17,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByUsername(String username);
 
+    boolean existsByIdAndContacts_Id(Long userId, Long contactId);
+
     @Query(value=""" 
        SELECT u.*
        FROM users u

@@ -27,11 +27,19 @@ public class Message {
     private Conversation conversation;
 
     @ManyToOne 
-    @JoinColumn (name = "user_id")
+    @JoinColumn (name = "sender_id")
     private User sender;
 
     public Long getId(){
         return this.id;
+    }
+
+    public void setSender(User user){
+        this.sender = user;
+    }
+
+    public User getSender(){
+        return this.sender;
     }
 
     public void setContent(String text){
@@ -48,6 +56,10 @@ public class Message {
 
     public Date getCreatedAt(){
         return this.createdAt;
+    }
+
+    public void setConversation(Conversation conversation){
+        this.conversation = conversation;
     }
 
     public Long getConversationId(){
