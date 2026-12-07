@@ -1,15 +1,27 @@
 
-# Build stage
+# Stage 1: Build Spring Boot application
 FROM maven:3.9-eclipse-temurin-25 AS build
 
 WORKDIR /app
 
+# Copy Maven configuration
 COPY pom.xml .
+COPY mvnw .
+COPY .mvn .mvn
+
+RUN chmod +x mvnw
+
+# Download dependencies
+RUN ./mvnw dependency:go-offline
+
+# Copy source code
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+# Build application
+RUN ./mvnw clean package -DskipTests
 
-# Runtime stage
+
+# Stage 2: Run application
 FROM eclipse-temurin:25-jre
 
 WORKDIR /app
