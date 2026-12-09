@@ -18,7 +18,8 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
-            "https://amin-messenger-frontend.vercel.app"
+            "https://amin-messenger-frontend.vercel.app",
+            "http://localhost:3000"
         ));
 
         config.setAllowedMethods(List.of(
