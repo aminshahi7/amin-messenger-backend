@@ -2,6 +2,7 @@ package com.aminmessenger.mymessenger.Entity;
 
 import java.util.Date;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,6 +22,9 @@ public class Message {
     private String content;
 
     private Date createdAt;
+
+    @Column(name = "read_at")
+    private Date readAt;
 
     @ManyToOne 
     @JoinColumn (name = "conversation_id")
@@ -56,6 +60,14 @@ public class Message {
 
     public Date getCreatedAt(){
         return this.createdAt;
+    }
+
+    public void setReadAt(Date readAt){
+        this.readAt = readAt;
+    }
+
+    public Date getReadAt(){
+        return this.readAt;
     }
 
     public void setConversation(Conversation conversation){

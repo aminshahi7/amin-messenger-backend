@@ -86,7 +86,9 @@ public class ChatService {
                             contact.getEmail(),
                             lastMessage == null ? null : lastMessage.getContent(),
                             lastMessage == null ? null : lastMessage.getCreatedAt(),
-                            lastMessage != null && !lastMessage.getSender().getEmail().equals(userEmail));
+                            lastMessage != null && !lastMessage.getSender().getEmail().equals(userEmail),
+                            messageRepository.countUnreadByConversationAndRecipient(
+                                    conversation.getId(), userEmail));
                 })
                 .sorted(Comparator
                         .comparing(
@@ -111,6 +113,22 @@ public class ChatService {
         message.setDate(new java.util.Date());
 
         return toResponse(messageRepository.save(message));
+    }
+
+    @Transactional
+    public List<ChatMessageResponseDto> markMessagesRead(Long conversationId, String userEmail) {
+        requireParticipant(conversationId, userEmail);
+        List<Message> unreadMessages =
+                messageRepository.findUnreadByConversationAndRecipient(conversationId, userEmail);
+        if (unreadMessages.isEmpty()) {
+            return List.of();
+        }
+
+        java.util.Date readAt = new java.util.Date();
+        unreadMessages.forEach(message -> message.setReadAt(readAt));
+        return messageRepository.saveAll(unreadMessages).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -138,6 +156,7 @@ public class ChatService {
                 message.getCreatedAt(),
                 sender.getId(),
                 sender.getEmail(),
-                sender.getFirstName());
+                sender.getFirstName(),
+                message.getReadAt());
     }
 }

@@ -53,6 +53,16 @@ public class ChatController {
         return chatService.getMessages(conversationId, principal.getName());
     }
 
+    @PostMapping("/conversations/{conversationId}/read")
+    public List<ChatMessageResponseDto> markMessagesRead(
+            @PathVariable Long conversationId, Principal principal) {
+        List<ChatMessageResponseDto> readMessages =
+                chatService.markMessagesRead(conversationId, principal.getName());
+        readMessages.forEach(message -> messagingTemplate.convertAndSend(
+                "/topic/conversations/" + conversationId, message));
+        return readMessages;
+    }
+
     @MessageMapping("/chat/{conversationId}")
     public void receiveMessage(
             @DestinationVariable Long conversationId,

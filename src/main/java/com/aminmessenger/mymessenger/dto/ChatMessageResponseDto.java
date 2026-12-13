@@ -8,4 +8,5 @@ public record ChatMessageResponseDto(
         Date createdAt,
         Long senderId,
         String senderEmail,
-        String senderFirstName) {}
+        String senderFirstName,
+        Date readAt) {}
