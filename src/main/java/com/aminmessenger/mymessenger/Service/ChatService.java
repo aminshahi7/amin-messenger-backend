@@ -3,6 +3,7 @@ package com.aminmessenger.mymessenger.Service;
 import java.util.Comparator;
 import java.util.List;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Service;
@@ -25,14 +26,14 @@ public class ChatService {
     private final UserRepository userRepository;
     private final ConversationRepository conversationRepository;
     private final MessageRepository messageRepository;
-    private final SimpUserRegistry simpUserRegistry;
+    private final ObjectProvider<SimpUserRegistry> simpUserRegistryProvider;
 
     public ChatService(UserRepository userRepository, ConversationRepository conversationRepository,
-            MessageRepository messageRepository, SimpUserRegistry simpUserRegistry) {
+            MessageRepository messageRepository, ObjectProvider<SimpUserRegistry> simpUserRegistryProvider) {
         this.userRepository = userRepository;
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
-        this.simpUserRegistry = simpUserRegistry;
+        this.simpUserRegistryProvider = simpUserRegistryProvider;
     }
 
     @Transactional
@@ -73,6 +74,7 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public List<ConversationSummaryResponseDto> getConversations(String userEmail) {
+        SimpUserRegistry simpUserRegistry = simpUserRegistryProvider.getObject();
         return conversationRepository.findByUser_EmailOrContact_Email(userEmail, userEmail)
                 .stream()
                 .map(conversation -> {
