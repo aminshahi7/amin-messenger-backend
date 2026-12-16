@@ -45,9 +45,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // Öffentliche Endpoints
+                        .requestMatchers(HttpMethod.POST, "/api/signup").permitAll()
                         .requestMatchers(
                                 "/api/login",
-                                "/api/signup",
                                 "/api/users")
                         .permitAll()
 
