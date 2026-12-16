@@ -62,7 +62,9 @@ public class CloudinaryService {
         }
 
         if (cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
-            throw new IllegalStateException("Cloudinary ist nicht konfiguriert.");
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Profilbild-Upload ist serverseitig nicht konfiguriert.");
         }
 
         long timestamp = Instant.now().getEpochSecond();
