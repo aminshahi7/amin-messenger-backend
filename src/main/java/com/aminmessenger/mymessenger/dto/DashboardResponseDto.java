@@ -6,12 +6,15 @@ public class DashboardResponseDto {
     private String firstName;
     private String lastName;
     private String email;
+    private String profilePictureUrl;
     
-    public DashboardResponseDto(String username, String firstName, String lastName, String email){
+    public DashboardResponseDto(String username, String firstName, String lastName, String email,
+            String profilePictureUrl){
         this.username = username;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
+        this.profilePictureUrl = profilePictureUrl;
     }
 
     public void setUsername(String username){
@@ -44,5 +47,13 @@ public class DashboardResponseDto {
 
     public String getEmail(){
         return this.email;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
+    }
+
+    public String getProfilePictureUrl() {
+        return this.profilePictureUrl;
     }
 }

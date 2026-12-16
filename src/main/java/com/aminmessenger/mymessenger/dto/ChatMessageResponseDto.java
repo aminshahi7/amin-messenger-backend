@@ -9,4 +9,5 @@ public record ChatMessageResponseDto(
         Long senderId,
         String senderEmail,
         String senderFirstName,
+        String senderProfilePictureUrl,
         Date readAt) {}

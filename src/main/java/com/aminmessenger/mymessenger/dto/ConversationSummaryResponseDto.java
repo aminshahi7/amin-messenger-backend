@@ -6,6 +6,7 @@ public record ConversationSummaryResponseDto(
         Long id,
         String contactFirstName,
         String contactEmail,
+        String contactProfilePictureUrl,
         String lastMessageContent,
         Date lastMessageCreatedAt,
         Date lastMessageReadAt,

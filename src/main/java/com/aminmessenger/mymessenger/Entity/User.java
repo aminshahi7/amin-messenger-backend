@@ -37,6 +37,9 @@ public class User {
     @Column(name = "password", nullable = false)
     private String password;
 
+    @Column(name = "profile_picture_url", length = 2048)
+    private String profilePictureUrl;
+
     @ManyToMany(fetch=FetchType.LAZY)
     @JoinTable(
         name="user_contacts",
@@ -87,6 +90,14 @@ public class User {
 
     public void setPassword(String password){
         this.password = password;
+    }
+
+    public String getProfilePictureUrl() {
+        return profilePictureUrl;
+    }
+
+    public void setProfilePictureUrl(String profilePictureUrl) {
+        this.profilePictureUrl = profilePictureUrl;
     }
 
     public Set<User> getContacts(){

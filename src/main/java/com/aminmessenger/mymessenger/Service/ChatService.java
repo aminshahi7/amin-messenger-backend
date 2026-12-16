@@ -89,6 +89,7 @@ public class ChatService {
                             conversation.getId(),
                             contact.getFirstName(),
                             contact.getEmail(),
+                            contact.getProfilePictureUrl(),
                             lastMessage == null ? null : lastMessage.getContent(),
                             lastMessage == null ? null : lastMessage.getCreatedAt(),
                             lastMessage == null ? null : lastMessage.getReadAt(),
@@ -164,6 +165,7 @@ public class ChatService {
                 sender.getId(),
                 sender.getEmail(),
                 sender.getFirstName(),
+                sender.getProfilePictureUrl(),
                 message.getReadAt());
     }
 }

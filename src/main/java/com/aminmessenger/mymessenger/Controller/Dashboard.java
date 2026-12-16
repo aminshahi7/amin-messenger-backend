@@ -37,7 +37,9 @@ public class Dashboard {
                 () -> new RuntimeException("User not found")
         );
 
-        DashboardResponseDto dashboardResponseDto = new DashboardResponseDto(user.getUsername(), user.getFirstName(), user.getLastName(), user.getEmail());
+        DashboardResponseDto dashboardResponseDto = new DashboardResponseDto(
+                user.getUsername(), user.getFirstName(), user.getLastName(), user.getEmail(),
+                user.getProfilePictureUrl());
 
         return ResponseEntity.ok(dashboardResponseDto);
     }
@@ -83,7 +85,8 @@ public class Dashboard {
                         .map(contact -> new ContactResponseDto(
                                 contact.getId(),
                                 contact.getFirstName(),
-                                contact.getEmail()
+                                contact.getEmail(),
+                                contact.getProfilePictureUrl()
                         ))
                         .collect(Collectors.toSet());
 

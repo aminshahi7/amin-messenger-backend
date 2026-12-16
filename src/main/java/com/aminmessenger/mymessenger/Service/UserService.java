@@ -5,6 +5,7 @@ import java.util.Set;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.aminmessenger.mymessenger.Entity.User;
 import com.aminmessenger.mymessenger.Repository.UserRepository;
@@ -16,10 +17,13 @@ public class UserService {
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
+    private final CloudinaryService cloudinaryService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+            CloudinaryService cloudinaryService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.cloudinaryService = cloudinaryService;
     }
 
     public String hashPassword(String rawPassword) {
@@ -27,6 +31,10 @@ public class UserService {
     }
 
     public User save(SignUpUserRequestDto reqDto) {
+        return save(reqDto, null);
+    }
+
+    public User save(SignUpUserRequestDto reqDto, MultipartFile profilePicture) {
 
         if (userRepository.existsByEmail(reqDto.getEmail())) {
             throw new RuntimeException("Diese Email existiert schon");
@@ -38,6 +46,7 @@ public class UserService {
         user.setUsername(reqDto.getUsername());
         user.setEmail(reqDto.getEmail());
         user.setPassword(hashPassword(reqDto.getPassword()));
+        user.setProfilePictureUrl(cloudinaryService.uploadProfilePicture(profilePicture));
 
         userRepository.save(user);
 

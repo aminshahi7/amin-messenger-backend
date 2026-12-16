@@ -1,10 +1,10 @@
 package com.aminmessenger.mymessenger.Controller;
 
-import java.io.IOException;
 import java.util.Map;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.aminmessenger.mymessenger.Cookie.AuthCookieService;
 import com.aminmessenger.mymessenger.Entity.User;
@@ -57,16 +59,25 @@ public class Home {
 
     @PostMapping("/api/signup")
     public ResponseEntity<SignUpUserResponseDto> signup(
-            @RequestBody SignUpUserRequestDto userDto
-    ) throws IOException {
+            @RequestBody SignUpUserRequestDto userDto) {
 
         User user = userService.save(userDto);
 
-        SignUpUserResponseDto resDto = new SignUpUserResponseDto(user.getUsername(), user.getFirstName(), user.getLastName(), user.getEmail());
+        return ResponseEntity.status(HttpStatus.OK).body(toSignUpResponse(user));
+    }
 
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body(resDto);
+    @PostMapping(value = "/api/signup", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<SignUpUserResponseDto> signupWithProfilePicture(
+            @RequestPart("user") SignUpUserRequestDto userDto,
+            @RequestPart(value = "profilePicture", required = false) MultipartFile profilePicture) {
+
+        User user = userService.save(userDto, profilePicture);
+        return ResponseEntity.status(HttpStatus.OK).body(toSignUpResponse(user));
+    }
+
+    private SignUpUserResponseDto toSignUpResponse(User user) {
+        return new SignUpUserResponseDto(
+                user.getUsername(), user.getFirstName(), user.getLastName(), user.getEmail());
     }
 
     @PostMapping("/api/login")
