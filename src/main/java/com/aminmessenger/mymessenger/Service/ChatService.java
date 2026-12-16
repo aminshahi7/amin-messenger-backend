@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,12 +25,14 @@ public class ChatService {
     private final UserRepository userRepository;
     private final ConversationRepository conversationRepository;
     private final MessageRepository messageRepository;
+    private final SimpUserRegistry simpUserRegistry;
 
     public ChatService(UserRepository userRepository, ConversationRepository conversationRepository,
-            MessageRepository messageRepository) {
+            MessageRepository messageRepository, SimpUserRegistry simpUserRegistry) {
         this.userRepository = userRepository;
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
+        this.simpUserRegistry = simpUserRegistry;
     }
 
     @Transactional
@@ -86,9 +89,11 @@ public class ChatService {
                             contact.getEmail(),
                             lastMessage == null ? null : lastMessage.getContent(),
                             lastMessage == null ? null : lastMessage.getCreatedAt(),
+                            lastMessage == null ? null : lastMessage.getReadAt(),
                             lastMessage != null && !lastMessage.getSender().getEmail().equals(userEmail),
                             messageRepository.countUnreadByConversationAndRecipient(
-                                    conversation.getId(), userEmail));
+                                    conversation.getId(), userEmail),
+                            simpUserRegistry.getUser(contact.getEmail()) != null);
                 })
                 .sorted(Comparator
                         .comparing(

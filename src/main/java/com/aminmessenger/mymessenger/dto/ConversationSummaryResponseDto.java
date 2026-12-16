@@ -8,5 +8,7 @@ public record ConversationSummaryResponseDto(
         String contactEmail,
         String lastMessageContent,
         Date lastMessageCreatedAt,
+        Date lastMessageReadAt,
         boolean lastMessageFromContact,
-        long unreadCount) {}
+        long unreadCount,
+        boolean contactOnline) {}
