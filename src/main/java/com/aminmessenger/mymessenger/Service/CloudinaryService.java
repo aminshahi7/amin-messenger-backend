@@ -1,11 +1,13 @@
 package com.aminmessenger.mymessenger.Service;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -115,6 +117,87 @@ public class CloudinaryService {
         }
     }
 
+    public void deleteProfilePicture(String secureUrl) {
+        if (secureUrl == null || secureUrl.isBlank()) {
+            return;
+        }
+
+        String publicId = extractProfilePicturePublicId(secureUrl);
+        if (publicId == null) {
+            return;
+        }
+
+        if (cloudName.isBlank() || apiKey.isBlank() || apiSecret.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Cloudinary is not configured to delete profile pictures.");
+        }
+
+        long timestamp = Instant.now().getEpochSecond();
+        Map<String, String> signedParameters = new TreeMap<>();
+        signedParameters.put("invalidate", "true");
+        signedParameters.put("public_id", publicId);
+        signedParameters.put("timestamp", Long.toString(timestamp));
+
+        LinkedMultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
+        signedParameters.forEach(form::add);
+        form.add("api_key", apiKey);
+        form.add("signature", sign(signedParameters));
+
+        try {
+            CloudinaryDeleteResponse response = restClient.post()
+                    .uri("https://api.cloudinary.com/v1_1/{cloudName}/image/destroy", cloudName)
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body(form)
+                    .retrieve()
+                    .body(CloudinaryDeleteResponse.class);
+
+            if (response == null
+                    || (!"ok".equals(response.result()) && !"not found".equals(response.result()))) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY, "Cloudinary could not delete the previous profile picture.");
+            }
+        } catch (RestClientException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY, "Cloudinary could not delete the previous profile picture.", exception);
+        }
+    }
+
+    private String extractProfilePicturePublicId(String secureUrl) {
+        try {
+            URI uri = URI.create(secureUrl);
+            if (!"res.cloudinary.com".equals(uri.getHost())) {
+                return null;
+            }
+
+            String[] path = uri.getPath().split("/");
+            if (path.length < 6
+                    || !cloudName.equals(path[1])
+                    || !"image".equals(path[2])
+                    || !"upload".equals(path[3])) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY, "The previous profile picture URL is not a supported Cloudinary image URL.");
+            }
+
+            int publicIdStart = 4;
+            if (path[publicIdStart].matches("v\\d+")) {
+                publicIdStart++;
+            }
+            if (publicIdStart >= path.length) {
+                return null;
+            }
+
+            String publicId = String.join("/", Arrays.copyOfRange(path, publicIdStart, path.length));
+            int extensionStart = publicId.lastIndexOf('.');
+            return extensionStart > publicId.lastIndexOf('/')
+                    ? publicId.substring(0, extensionStart)
+                    : publicId;
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY, "The previous profile picture URL is invalid.", exception);
+        }
+    }
+
     private String sign(Map<String, String> parameters) {
         String canonicalParameters = parameters.entrySet().stream()
                 .map(entry -> entry.getKey() + "=" + entry.getValue())
@@ -131,4 +214,6 @@ public class CloudinaryService {
     }
 
     private record CloudinaryUploadResponse(@JsonProperty("secure_url") String secureUrl) {}
+
+    private record CloudinaryDeleteResponse(String result) {}
 }
